@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Generator</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- JS -->
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-receipt"></i> Receipt Generator</h1>
+            <p>Generate professional receipts instantly. No sign-up. Perfect for WhatsApp sellers & small businesses.</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="template-select"><i class="fas fa-palette"></i> Template:</label>
+                <select id="template-select">
+                    <option value="store">Store Receipt</option>
+                    <option value="ereceipt">E-Receipt</option>
+                    <option value="whatsapp">WhatsApp Style</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="currency-select"><i class="fas fa-money-bill-wave"></i> Currency:</label>
+                <select id="currency-select">
+                    <option value="₦">Naira (₦)</option>
+                    <option value="$">Dollar ($)</option>
+                    <option value="€">Euro (€)</option>
+                    <option value="£">Pound (£)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="tax-rate"><i class="fas fa-percentage"></i> Tax/VAT (%):</label>
+                <input type="number" id="tax-rate" min="0" max="50" step="0.1" value="0" placeholder="0">
+            </div>
+
+            <button class="theme-toggle" id="theme-toggle">
+                <i class="fas fa-moon"></i> <span>Dark Mode</span>
+            </button>
+        </div>
+
+        <div class="main-content">
+            <!-- Form Panel -->
+            <div class="form-panel">
+                <div class="form-section">
+                    <h3><i class="fas fa-store"></i> Business Details</h3>
+                    <div class="form-group">
+                        <label for="seller-name">Seller/Business Name *</label>
+                        <input type="text" id="seller-name" placeholder="e.g., Pelumi's Store" value="Pelumi's Store">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="buyer-name">Customer Name *</label>
+                        <input type="text" id="buyer-name" placeholder="e.g., John Doe" value="John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date-time">Date & Time</label>
+                        <input type="datetime-local" id="date-time">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="fas fa-shopping-cart"></i> Items</h3>
+                    <div class="items-table">
+                        <div class="table-header">
+                            <div>Item Name</div>
+                            <div>Qty</div>
+                            <div>Price</div>
+                            <div>Total</div>
+                            <div>Action</div>
+                        </div>
+
+                        <div class="items-list" id="items-list">
+                            <!-- Items will be added here dynamically -->
+                        </div>
+
+                        <button class="add-item-btn" id="add-item">
+                            <i class="fas fa-plus"></i> Add Item
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="fas fa-sticky-note"></i> Additional Details</h3>
+                    <div class="form-group">
+                        <label for="notes">Notes / Thank You Message</label>
+                        <textarea id="notes" placeholder="Thank you for your business!">Thank you for your purchase. Come again!</textarea>
+                    </div>
+
+                    <div class="optional-features">
+                        <div class="optional-group">
+                            <label for="logo-upload" class="optional-label">
+                                <i class="fas fa-image"></i> Upload Logo
+                            </label>
+                            <input type="file" id="logo-upload" accept=".jpg,.jpeg,.png">
+                            <div class="file-info" id="logo-info">No logo selected</div>
+                        </div>
+
+                        <div class="optional-group">
+                            <label class="optional-label">
+                                <i class="fas fa-qrcode"></i> Generate QR Code
+                            </label>
+                            <label class="switch">
+                                <input type="checkbox" id="qr-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <h2><i class="fas fa-eye"></i> Live Preview</h2>
+                    <div class="preview-controls">
+                        <button class="preview-btn" id="copy-text">
+                            <i class="fas fa-copy"></i> Copy Text
+                        </button>
+                    </div>
+                </div>
+
+                <div class="receipt-container">
+                    <div class="receipt store-template" id="receipt-preview">
+                        <!-- Receipt content will be rendered here -->
+                    </div>
+                </div>
+
+                <div class="preview-footer">
+                    <div class="total-summary">
+                        <div class="summary-item">
+                            <span>Subtotal:</span>
+                            <span id="subtotal-display">₦0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Tax (<span id="tax-percent">0</span>%):</span>
+                            <span id="tax-display">₦0.00</span>
+                        </div>
+                        <div class="summary-item grand-total">
+                            <span>Grand Total:</span>
+                            <span id="total-display">₦0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="action-btn undo" id="undo-btn">
+                <i class="fas fa-undo"></i> Undo
+            </button>
+            <button class="action-btn reset" id="reset-btn">
+                <i class="fas fa-redo"></i> Reset All
+            </button>
+            <button class="action-btn download" id="download-png">
+                <i class="fas fa-download"></i> PNG
+            </button>
+            <button class="action-btn download" id="download-pdf">
+                <i class="fas fa-file-pdf"></i> PDF
+            </button>
+            <button class="action-btn share" id="share-btn">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </button>
+        </div>
+
+        <footer>
+            <p>Built with <i class="fas fa-lightbulb" style="color: #FF9900;"></i> by Pelumi | Instant Receipt Generator v1.0</p>
+            <p class="footer-note">No sign-up required • Completely free • Works offline</p>
+        </footer>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+</body>
+</html>
