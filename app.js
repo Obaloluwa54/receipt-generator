@@ -1,17 +1,13 @@
 // State Management
 const state = {
-    items: [
-        { id: 1, name: "Premium Coffee", quantity: 2, price: 1500 },
-        { id: 2, name: "Milk 1L", quantity: 1, price: 1200 },
-        { id: 3, name: "Sugar 500g", quantity: 3, price: 800 }
-    ],
+    items: [],
     undoStack: [],
     maxUndo: 5,
     currency: '₦',
     template: 'store',
-    sellerName: "Pelumi's Store",
-    buyerName: "John Doe",
-    notes: "Thank you for your purchase. Come again!",
+    sellerName: "",
+    buyerName: "",
+    notes: "",
     dateTime: new Date().toISOString().slice(0, 16),
     taxRate: 0,
     showQR: false,
